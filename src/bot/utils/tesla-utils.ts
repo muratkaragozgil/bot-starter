@@ -1,5 +1,15 @@
 import { logger } from '#root/logger.js';
 
+// Proxy configuration
+export const PROXY_CONFIG = {
+  host: process.env.PROXY_HOST ?? '',
+  port: process.env.PROXY_PORT ?? '',
+  auth: process.env.PROXY_AUTH ?? ''
+};
+
+// Proxy URL for fetch
+export const PROXY_URL = `http://${PROXY_CONFIG.auth}@${PROXY_CONFIG.host}:${PROXY_CONFIG.port}`;
+
 interface TeslaVehicle {
   OptionCodeData?: Array<{
     group: string;
