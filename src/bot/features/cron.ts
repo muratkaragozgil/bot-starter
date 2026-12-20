@@ -6,10 +6,8 @@ import process from 'node:process'
 import { sendRateLimitedMessage } from '#root/bot/utils/rate-limited-sender.js'
 import {
   isNewModelY,
-  PROXY_URL,
 } from '#root/bot/utils/tesla-utils.js'
 import { logger } from '#root/logger.js'
-import { HttpsProxyAgent } from 'https-proxy-agent'
 import cron from 'node-cron'
 import fetch from 'node-fetch'
 
@@ -210,11 +208,8 @@ export function setupCronJob(bot: Bot<Context>) {
 
     try {
       logger.info('Starting Tesla inventory check...')
-      const proxyAgent = new HttpsProxyAgent(PROXY_URL)
-
       const response = await fetch(TESLA_API_URL, {
         signal: controller.signal,
-        agent: proxyAgent,
         headers: {
           'accept': 'application/json',
           'accept-language': 'tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7',

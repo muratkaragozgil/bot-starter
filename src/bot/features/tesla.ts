@@ -10,12 +10,10 @@ import {
 } from '#root/bot/utils/tesla-utils.js'
 import { logger } from '#root/logger.js'
 import { Composer } from 'grammy'
-import { HttpsProxyAgent } from 'https-proxy-agent'
 
 const composer = new Composer<Context>()
 const INVENTORY_FILE = path.join(process.cwd(), 'inventory.json')
 
-const PROXY_URL = process.env.PROXY_URL || 'http://localhost:8080'
 const TESLA_API_URL = 'https://www.tesla.com/tr_TR/inventory/api/v4/inventory-results?query=' + encodeURIComponent(JSON.stringify({
   query: {
     model: 'my',
@@ -107,29 +105,10 @@ function formatVehicleMessage(vehicle: TeslaInventoryResponse['results'][0]) {
 composer.command('check', async (ctx) => {
   try {
     logger.info('Fetching Tesla inventory data from API...')
-    const proxyAgent = new HttpsProxyAgent(PROXY_URL)
-    logger.info(`Using proxy: ${PROXY_URL}`)
-
-    // Test proxy connection
-    try {
-      const testResponse = await fetch('https://www.tesla.com', {
-        // @ts-ignore - agent is a valid property for node-fetch
-        agent: proxyAgent,
-        timeout: 5000,
-      })
-      logger.info('Proxy connection test successful')
-    }
-    catch (proxyError) {
-      logger.error('Proxy connection test failed:', proxyError)
-      throw new Error(`Proxy connection failed: ${proxyError instanceof Error ? proxyError.message : 'Unknown error'}`)
-    }
-
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 30000) // 30 seconds timeout
 
     const response = await fetch(TESLA_API_URL, {
-      // @ts-ignore - agent is a valid property for node-fetch
-      agent: proxyAgent,
       signal: controller.signal,
       headers: {
         'accept': 'application/json',

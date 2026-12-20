@@ -156,3 +156,4 @@ data/
 # Data files
 inventory.json
 members.json
+users.json
